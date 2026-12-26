@@ -1,36 +1,100 @@
 # CSVideoPlayer
 
+A customizable iOS video player demo built with Swift 5. The app demonstrates
+`AVPlayer` and `MobileVLCKit` implementations and includes a shared playback
+overlay for controls.
 
-A completely customizable video player that supports `MobileVLCKit`, `AVPlayer`, and `Media Player`. It uses Swift 5 and targets iOS 15 or later.
+![CSVideoPlayer demo](https://cloud.githubusercontent.com/assets/12164119/23505874/7dc4e5f2-ff6b-11e6-9475-95b243a23128.gif)
 
-# Features
+## Features
 
+- AVPlayer playback
+- MobileVLCKit playback
+- Local and remote video support
+- Play and pause controls
+- Seek/rewind and progress slider
+- Volume control
+- Portrait and landscape layouts
+- Fullscreen orientation controls
+- Automatic player bar hiding
+- Shared controls for the bundled demo implementations
+- AirPlay volume integration
 
-- [x] Airplay support.
-- [x] Customizable UI and user interaction
-- [x] Support for horizontal and vertical play mode
-- [x] Support play with online URL and local file
-- [x] Adjust volume by slide vertical at right side of screen
-- [x] Slide horizontal to fast forward and rewind
+## Demo playback implementations
 
+The demo includes three player selections:
 
-# FrameWork Used 
+| Implementation | Source | Description |
+| --- | --- | --- |
+| AV Player | `AVViewController.swift` | Uses `AVFoundation` and `AVKit` |
+| Media Player | `MediaViewController.swift` | Uses an `AVPlayer`-based layer and shared overlay |
+| VLC Player | `VLCViewController.swift` | Uses `MobileVLCKit` and `VLCMediaPlayer` |
 
-- [x] MobileVLCKit
-- [x] Avfoundation framework
-- [x] Media Player Framework 
+The app ships with an offline `trailer_720p.mov` file and also includes online
+sample videos.
 
+## Requirements
 
-# Usage
+- macOS with Xcode
+- iOS 15.0 or later
+- CocoaPods
+- Swift 5
 
-To run the Demo project; clone the repo, and run pod install from the DemoPlayer directory first. After installed pod, open`DemoPlayer.xcworkspace`  in Xcode to run DemoPlayer Application.
+## Getting started
 
-# Animated Demo
+1. Clone the repository:
 
-<img border="0" alt="W3Schools" src="https://cloud.githubusercontent.com/assets/12164119/23505874/7dc4e5f2-ff6b-11e6-9475-95b243a23128.gif" width="320" height="480">
+   ```sh
+   git clone https://github.com/chandansingh5/CSVideoPlayer.git
+   cd CSVideoPlayer
+   ```
 
+2. Install the CocoaPods dependencies:
 
+   ```sh
+   pod install
+   ```
 
+3. Open the workspace:
 
+   ```sh
+   open DemoPlayer.xcworkspace
+   ```
 
+4. Select a simulator or a connected iOS device and run the `DemoPlayer`
+   scheme.
+
+When the app launches, choose a player implementation, then choose an offline or
+online video.
+
+## Project structure
+
+```text
+DemoPlayer/
+├── Controllers/
+│   ├── AVViewController.swift
+│   ├── MediaViewController.swift
+│   ├── VLCViewController.swift
+│   └── ChoseTableViewController.swift
+├── Model/
+│   └── HelperClass.swift
+├── View/
+│   └── PlayerOverlayVC.swift
+├── Base.lproj/
+└── Assets.xcassets/
+```
+
+## Customization
+
+The shared player controls are defined in
+`DemoPlayer/View/PlayerOverlayVC.swift`. Player-specific setup, progress updates,
+seeking, and playback commands are implemented in the corresponding
+controller under `DemoPlayer/Controllers/`.
+
+To add or replace demo videos, update `VideoSectionsData` in
+`DemoPlayer/Model/HelperClass.swift`.
+
+## License
+
+This project is available under the [MIT License](LICENSE).
 
