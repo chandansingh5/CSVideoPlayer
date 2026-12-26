@@ -11,13 +11,11 @@ import Foundation
 
 class CommonMethods {
     
-    class func separatedByString(_ seprateStr:String ,fulname:String) -> (String,String){
-        let fullNameArr : [String] = fulname.components(separatedBy: seprateStr)
-        guard fullNameArr.count > 0 else {
-            return("","")
+    class func separatedByString(_ separator: String, fulname: String) -> (String, String) {
+        let components = fulname.components(separatedBy: separator)
+        guard components.count >= 2 else {
+            return ("", "")
         }
-        let firstName : String = fullNameArr[0]
-        let lastName : String = fullNameArr[1]
-        return (firstName,lastName)
+        return (components[0], components[1])
     }
 }

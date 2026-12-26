@@ -1,7 +1,7 @@
 # CSVideoPlayer
 
 
-A completely customizable video player that support `MobileVLCKit`,`AVPlayer` and `Media Player`.It is in  pure swift 3.
+A completely customizable video player that supports `MobileVLCKit`, `AVPlayer`, and `Media Player`. It uses Swift 5 and targets iOS 15 or later.
 
 # Features
 
