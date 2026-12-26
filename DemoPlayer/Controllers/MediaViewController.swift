@@ -7,28 +7,21 @@
 //
 
 import UIKit
-import MediaPlayer
+import AVFoundation
+import AVKit
+import CoreMedia
 
 class MediaViewController: UIViewController{
     
-    var mpPlayer: MPMoviePlayerController = MPMoviePlayerController()
-    var myTimer : Timer!
-    var overlayVC : PlayerOverlayVC!
-    var url : URL!
+    private let mpPlayer = AVPlayer()
+    private var playerLayer: AVPlayerLayer?
+    private var timeObserver: Any?
+    private var overlayVC: PlayerOverlayVC!
+    var url: URL?
     
     override func viewDidLoad() {
         super.viewDidLoad()
         self.setupMoviePlayer()
-        
-        /* Register for Playing video MPMoviePlayer DidChangeNotification */
-        NotificationCenter.default.addObserver(forName: NSNotification.Name.MPMoviePlayerNowPlayingMovieDidChange, object: nil, queue: OperationQueue.main) { _ in
-            self.setTimer()
-        }
-        
-        /* Register for Playing video MPMoviePlayer FinishNotification */
-        NotificationCenter.default.addObserver(forName: NSNotification.Name.MPMoviePlayerPlaybackDidFinish, object: nil, queue: OperationQueue.main) { _ in
-            self.myTimer.invalidate()
-        }
     }
     
     override func didReceiveMemoryWarning() {
@@ -38,8 +31,7 @@ class MediaViewController: UIViewController{
     
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
-        // Layout subviews manually
-        mpPlayer.view.frame = view.bounds
+        playerLayer?.frame = view.bounds
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -49,64 +41,80 @@ class MediaViewController: UIViewController{
     }
     
     override func viewWillDisappear(_ animated: Bool) {
-        mpPlayer.stop() // Stop the playback
-        self.overlayVC.removeFromParent() // remove overlay
+        mpPlayer.pause()
+        self.overlayVC?.removeFromParent() // remove overlay
+        if let timeObserver {
+            mpPlayer.removeTimeObserver(timeObserver)
+            self.timeObserver = nil
+        }
     }
     
     // MARK: OverlayVC initialization
     func addOverlayView() {
-        overlayVC = self.storyboard?.instantiateViewController(withIdentifier: "AVPlayerOverlayVC") as! PlayerOverlayVC
+        guard let overlay = storyboard?.instantiateViewController(withIdentifier: "AVPlayerOverlayVC") as? PlayerOverlayVC else {
+            return
+        }
+        overlayVC = overlay
         self.addChild(overlayVC)
         self.view.addSubview(overlayVC.view)
         overlayVC.deleget = self
         overlayVC.didMove(toParent: self)
     }
     
-    // MARK: MPMoviePlayerController initialization
+    // MARK: AVPlayer initialization
     func setupMoviePlayer() {
-        mpPlayer = MPMoviePlayerController(contentURL:self.url)
-        mpPlayer.movieSourceType = MPMovieSourceType.unknown
-        mpPlayer.view.frame = self.view.bounds
-        mpPlayer.scalingMode = MPMovieScalingMode.aspectFit
-        mpPlayer.controlStyle = MPMovieControlStyle.none
-        mpPlayer.shouldAutoplay = true
-        mpPlayer.backgroundView.backgroundColor = UIColor.clear
-        self.view.addSubview(mpPlayer.view)
-        mpPlayer.prepareToPlay()
+        guard let url else {
+            return
+        }
+        let playerLayer = AVPlayerLayer(player: mpPlayer)
+        playerLayer.videoGravity = .resizeAspect
+        playerLayer.frame = view.bounds
+        view.layer.insertSublayer(playerLayer, at: 0)
+        self.playerLayer = playerLayer
+        mpPlayer.replaceCurrentItem(with: AVPlayerItem(url: url))
+        timeObserver = mpPlayer.addPeriodicTimeObserver(
+            forInterval: CMTime(value: 1, timescale: 60),
+            queue: .main
+        ) { [weak self] time in
+            self?.updateProgress(time)
+        }
     }
-    
-    // MARK: NSTimer initialization
-    func setTimer()  {
-        /* schedule timer */
-        myTimer = Timer.scheduledTimer(timeInterval: 0, target: self, selector: #selector(MediaViewController.updateTimer(_:)), userInfo: nil, repeats: true)
-    }
-    
-    
-    @objc func updateTimer(_ timer: Timer) {
-        /* The Total duration of the video player */
-        let  totalDuration = Float(mpPlayer.duration)
-        /* The current state of the video player */
-        let currentDuration = Float(mpPlayer.currentPlaybackTime)
-        overlayVC.didTapedSwitch(totalDuration, currentDuration: currentDuration)
+
+    private func updateProgress(_ time: CMTime) {
+        guard
+            let duration = mpPlayer.currentItem?.duration,
+            duration.isNumeric,
+            let overlayVC
+        else {
+            return
+        }
+        let totalDuration = Float(CMTimeGetSeconds(duration))
+        let currentDuration = Float(CMTimeGetSeconds(time))
+        if totalDuration > 0 {
+            overlayVC.didTapedSwitch(totalDuration, currentDuration: currentDuration)
+        }
     }
 }
 
 // MARK: - PlayerOverlayVCDelegate
 extension MediaViewController : PlayerOverlayVCDelegate{
     
-    func didPlayButtonSelected(_ isplayorPouse : Bool!){
-        if isplayorPouse == true {
-            self.setTimer()
-            mpPlayer.play() // Start the playback
-        }
-        else {
-            self.myTimer.invalidate()
-            mpPlayer.pause() // Pause the playback
+    func didPlayButtonSelected(_ isPlaying: Bool!) {
+        if isPlaying == true {
+            mpPlayer.play()
+        } else {
+            mpPlayer.pause()
         }
     }
     
-    func didVideoSliderSliderValueChanged(_ totalDuration :Double!){
-        //update
-        mpPlayer.currentPlaybackTime = totalDuration
+    func didVideoSliderSliderValueChanged(_ totalDuration: Double!) {
+        guard let totalDuration else {
+            return
+        }
+        let timescale = mpPlayer.currentItem?.asset.duration.timescale ?? 600
+        let seekTime = CMTime(seconds: totalDuration, preferredTimescale: timescale)
+        if seekTime.isValid {
+            mpPlayer.seek(to: seekTime)
+        }
     }
 }

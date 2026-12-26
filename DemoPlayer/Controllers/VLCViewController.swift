@@ -11,9 +11,9 @@ import UIKit
 class VLCViewController: UIViewController,VLCMediaPlayerDelegate {
     
     var vlcMediaPlayer = VLCMediaPlayer()
-    var overlayVC : PlayerOverlayVC!
+    var overlayVC: PlayerOverlayVC?
     var movieView: UIView!
-    var url : URL!
+    var url: URL?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -33,7 +33,7 @@ class VLCViewController: UIViewController,VLCMediaPlayerDelegate {
     
     override func viewWillDisappear(_ animated: Bool) {
         vlcMediaPlayer.stop() // Stop the playback
-        overlayVC.removeFromParent() // Remove overlay
+        overlayVC?.removeFromParent() // Remove overlay
     }
     
     override func didReceiveMemoryWarning() {
@@ -59,12 +59,15 @@ class VLCViewController: UIViewController,VLCMediaPlayerDelegate {
         }
         let total   = Float(grandtotal) / 100
         let current = Float(guardcurrent) / 100
-        overlayVC.didTapedSwitch(total, currentDuration:current)
+        overlayVC?.didTapedSwitch(total, currentDuration: current)
     }
     
     // MARK: - PlayerOverlayVC initialization
     func addOverlayView() {
-        overlayVC = self.storyboard?.instantiateViewController(withIdentifier: "AVPlayerOverlayVC") as! PlayerOverlayVC
+        guard let overlayVC = self.storyboard?.instantiateViewController(withIdentifier: "AVPlayerOverlayVC") as? PlayerOverlayVC else {
+            return
+        }
+        self.overlayVC = overlayVC
         self.addChild(overlayVC)
         self.view.addSubview(overlayVC.view)
         overlayVC.deleget = self
@@ -80,9 +83,12 @@ class VLCViewController: UIViewController,VLCMediaPlayerDelegate {
     
     // MARK: - VlcMediaPlayer initializatio
     func setupVLCPalyer()  {
+        guard let url else {
+            return
+        }
         vlcMediaPlayer.delegate = self
         vlcMediaPlayer.drawable = self.movieView
-        vlcMediaPlayer.media = VLCMedia(url:self.url)
+        vlcMediaPlayer.media = VLCMedia(url: url)
         self.view.addSubview(self.movieView)
     }
 }

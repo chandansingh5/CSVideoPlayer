@@ -1,8 +1,8 @@
-source 'https://github.com/CocoaPods/Specs.git'
-platform :ios, '10.0'
+source 'https://cdn.cocoapods.org/'
+platform :ios, '15.0'
 use_frameworks!
 
-target ‘DemoPlayer’ do
+target 'DemoPlayer' do
      pod 'MobileVLCKit'
 end
 

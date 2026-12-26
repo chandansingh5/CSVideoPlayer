@@ -12,8 +12,8 @@ import AVKit
 
 protocol PlayerOverlayVCDelegate{
     
-    func didVideoSliderSliderValueChanged(_ totalDuration :Double!)
-    func didPlayButtonSelected(_ isplayorPouse : Bool!)
+    func didVideoSliderSliderValueChanged(_ totalDuration: Double!)
+    func didPlayButtonSelected(_ isPlaying: Bool!)
 }
 
 class PlayerOverlayVC: UIViewController {
@@ -39,7 +39,7 @@ class PlayerOverlayVC: UIViewController {
 
     var isFullScreen:Bool {
         get {
-            return UIApplication.shared.statusBarOrientation.isLandscape
+            return view.window?.windowScene?.interfaceOrientation.isLandscape ?? false
         }
     }
     
@@ -59,7 +59,7 @@ class PlayerOverlayVC: UIViewController {
         self.view.layoutIfNeeded()
         
         /* VloumeSlider transform into 90 degree */
-        self.volumeSlider.transform = CGAffineTransform(rotationAngle: CGFloat(-M_PI_2))
+        self.volumeSlider.transform = CGAffineTransform(rotationAngle: -.pi / 2)
         self.volumeSlider.value = AVAudioSession.sharedInstance().outputVolume
       
         /* Tap gesture */
@@ -88,20 +88,14 @@ class PlayerOverlayVC: UIViewController {
     }
     
     @IBAction func btnFullscreenButtonSelected(_ sender: AnyObject) {
-       
-        if isFullScreen {
-            
-            /* Change Portrait Orientaion */
-            UIDevice.current.setValue(UIInterfaceOrientation.portrait.rawValue, forKey: "orientation")
-            UIApplication.shared.setStatusBarHidden(false, with: UIStatusBarAnimation.fade)
-            UIApplication.shared.setStatusBarOrientation(UIInterfaceOrientation.portrait, animated: false)
+        let targetOrientation: UIInterfaceOrientation = isFullScreen ? .portrait : .landscapeRight
+        if #available(iOS 16.0, *) {
+            let preferences = UIWindowScene.GeometryPreferences.iOS(
+                interfaceOrientations: targetOrientation.isPortrait ? .portrait : .landscapeRight
+            )
+            view.window?.windowScene?.requestGeometryUpdate(preferences)
         } else {
-            
-            /* Change LandscapeRight Orientaion */
-
-            UIDevice.current.setValue(UIInterfaceOrientation.landscapeRight.rawValue, forKey: "orientation")
-            UIApplication.shared.setStatusBarHidden(false, with: UIStatusBarAnimation.fade)
-            UIApplication.shared.setStatusBarOrientation(UIInterfaceOrientation.landscapeRight, animated: false)
+            UIDevice.current.setValue(targetOrientation.rawValue, forKey: "orientation")
         }
     }
     

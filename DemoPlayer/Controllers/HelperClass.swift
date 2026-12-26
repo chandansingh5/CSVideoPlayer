@@ -21,12 +21,9 @@ class PlayerListData {
     func getPlayerList() -> [PlayerList] {
         let player = ["AV Player", "Movie Player", "VLC Player"]
         let storybord = ["avController","mpController","vlcController"]
-        var playList = [] as [PlayerList]
-        for index in 0...2 {
-            let item = PlayerList(name:player[index] ,identifier:storybord[index])
-            playList.append(item)
+        return player.indices.map {
+            PlayerList(name: player[$0], identifier: storybord[$0])
         }
-        return playList
     }
 }
 
@@ -45,10 +42,10 @@ class VideoSectionsData {
     func getVLCPlayListFArrayFromData() -> [VideoList] {
         var sectionsArray = [VideoList]()
         let DownloadUrl = VideoList(title: "Offline videos", objects: ["trailer_720p.mov"])
-        let liveUrl = VideoList(title: "Online videos", objects: ["http://www.sample-videos.com/video/mp4/720/big_buck_bunny_720p_1mb.mp4",
-            "http://www.sample-videos.com/video/flv/720/big_buck_bunny_720p_1mb.flv",
-            "http://www.sample-videos.com/video/mkv/720/big_buck_bunny_720p_20mb.mkv",
-            "http://www.sample-videos.com/video/3gp/144/big_buck_bunny_144p_10mb.3gp","http://trailers.divx.com/divx_prod/profiles/Micayala_DivX1080p_ASP.divx"])
+        let liveUrl = VideoList(title: "Online videos", objects: [
+            "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4",
+            "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_640x360.m4v"
+        ])
         sectionsArray.append(DownloadUrl)
         sectionsArray.append(liveUrl)
         return sectionsArray
@@ -58,7 +55,9 @@ class VideoSectionsData {
     func getAVPlayerPlayListArrayFromData() -> [VideoList] {
         var sectionsArray = [VideoList]()
         let DownloadUrl = VideoList(title: "Offline videos", objects: ["trailer_720p.mov"])
-        let liveUrl = VideoList(title: "Online videos", objects: ["http://www.sample-videos.com/video/mp4/720/big_buck_bunny_720p_1mb.mp4"])
+        let liveUrl = VideoList(title: "Online videos", objects: [
+            "https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4"
+        ])
         sectionsArray.append(DownloadUrl)
         sectionsArray.append(liveUrl)
         return sectionsArray
