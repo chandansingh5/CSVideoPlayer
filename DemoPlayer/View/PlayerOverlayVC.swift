@@ -159,12 +159,11 @@ class PlayerOverlayVC: UIViewController {
     // Mark: - SystemVolume initialization
     func systemVolume(){
         self.volume = MPVolumeView(frame: mpView.bounds)
-        self.volume.showsRouteButton = true
         self.volume.showsVolumeSlider = false
         self.mpView.addSubview(self.volume)
-        for view: AnyObject in volume!.subviews {
-            if (view is UISlider) {
-                self.mpSlider = view as! UISlider
+        for view in volume.subviews {
+            if let slider = view as? UISlider {
+                self.mpSlider = slider
             }
         }
     }

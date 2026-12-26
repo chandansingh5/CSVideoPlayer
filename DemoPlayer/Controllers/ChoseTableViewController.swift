@@ -69,8 +69,8 @@ class ChoseTableViewController: UITableViewController {
         }else {
             url = URL(string: videoListArray[indexPath.section].items[indexPath.row])
         }
-        if let url {
-            self.performSegue(withIdentifier: selectPlayer, sender: url)
+        if let url, let selectPlayer {
+            performSegue(withIdentifier: selectPlayer, sender: url)
         }
     }
     

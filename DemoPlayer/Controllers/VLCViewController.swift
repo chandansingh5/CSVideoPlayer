@@ -48,17 +48,15 @@ class VLCViewController: UIViewController,VLCMediaPlayerDelegate {
     }
     
     func timechangedLoadStateDidChange() {
-        
-        /* The Total duration of the video player */
-        guard let grandtotal = self.vlcMediaPlayer.media.length.value else {
+        guard
+            let media = vlcMediaPlayer.media,
+            let totalMilliseconds = media.length.value?.doubleValue,
+            let currentMilliseconds = vlcMediaPlayer.time.value?.doubleValue
+        else {
             return
         }
-        /* The current state of the video player */
-        guard let guardcurrent = vlcMediaPlayer.time.value else {
-            return
-        }
-        let total   = Float(grandtotal) / 100
-        let current = Float(guardcurrent) / 100
+        let total = Float(totalMilliseconds / 1_000)
+        let current = Float(currentMilliseconds / 1_000)
         overlayVC?.didTapedSwitch(total, currentDuration: current)
     }
     
@@ -109,11 +107,18 @@ extension VLCViewController :PlayerOverlayVCDelegate {
     }
     
     
-    func didVideoSliderSliderValueChanged(_ currrentDuration :Double!){
-        
-        let range = Float(self.vlcMediaPlayer.media.length.value)/100
-        let perCent = (Float(currrentDuration) / range)
-        self.vlcMediaPlayer.position = Float (perCent)
-        
+    func didVideoSliderSliderValueChanged(_ currentDuration: Double!) {
+        guard
+            let currentDuration,
+            let media = vlcMediaPlayer.media,
+            let totalMilliseconds = media.length.value?.doubleValue
+        else {
+            return
+        }
+        let totalDuration = totalMilliseconds / 1_000
+        guard totalDuration > 0 else {
+            return
+        }
+        vlcMediaPlayer.position = Float(currentDuration / totalDuration)
     }
 }
