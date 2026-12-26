@@ -22,8 +22,9 @@ class DemoPlayerTests: XCTestCase {
     }
     
     func testExample() {
-        // This is an example of a functional test case.
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        let (name, type) = CommonMethods.separatedByString(".", fulname: "trailer_720p.mov")
+        XCTAssertEqual(name, "trailer_720p")
+        XCTAssertEqual(type, "mov")
     }
     
     func testPerformanceExample() {

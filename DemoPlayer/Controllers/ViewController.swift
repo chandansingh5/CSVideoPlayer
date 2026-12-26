@@ -50,10 +50,13 @@ class ViewController: UITableViewController {
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         // Pass the selected object to the new view controller
         if segue.identifier == "choseController"{
-            let indexPath = sender as! IndexPath
+            guard let indexPath = sender as? IndexPath else {
+                return
+            }
             let playList = playerListArray[indexPath.row]
-            let  targetController = segue.destination as! ChoseTableViewController
-            targetController.selectPlayer = playList.identifier
+            if let targetController = segue.destination as? ChoseTableViewController {
+                targetController.selectPlayer = playList.identifier
+            }
         }
     }
 }

@@ -11,7 +11,7 @@ import UIKit
 class ChoseTableViewController: UITableViewController {
 
     var videoListArray = [VideoList]()
-    var selectPlayer : String!
+    var selectPlayer: String?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -58,25 +58,28 @@ class ChoseTableViewController: UITableViewController {
     }
     
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath){
-        var url : URL!
+        var url: URL?
         
         if indexPath.section == 0 {
             let urlString = videoListArray[indexPath.section].items[indexPath.row]
-            let (firstName,lastName ) = CommonMethods.separatedByString(".", fulname: urlString)
-            let videoFile = Bundle.main.path(forResource: firstName, ofType: lastName)
-            url = URL(fileURLWithPath: videoFile!)
+            let (firstName, lastName) = CommonMethods.separatedByString(".", fulname: urlString)
+            if let videoFile = Bundle.main.path(forResource: firstName, ofType: lastName) {
+                url = URL(fileURLWithPath: videoFile)
+            }
         }else {
-            url = URL(string:videoListArray[indexPath.section].items[indexPath.row])!
+            url = URL(string: videoListArray[indexPath.section].items[indexPath.row])
         }
-        if (url != nil)  {
-            self.performSegue(withIdentifier: selectPlayer as String, sender:url)
+        if let url, let selectPlayer {
+            performSegue(withIdentifier: selectPlayer, sender: url)
         }
     }
     
     // MARK: - Navigation
     override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
         
-        let url  = sender as! URL
+        guard let url = sender as? URL else {
+            return
+        }
         if segue.identifier == "avController"{
             let  targetController = segue.destination as! AVViewController
             targetController.url = url

@@ -13,10 +13,11 @@ import AVKit
 
 class AVViewController: UIViewController   {
     
-    var  overlayVC : PlayerOverlayVC!
+    var  overlayVC: PlayerOverlayVC?
     let  avPlayer :AVPlayer = AVPlayer()
     var  avPlayerLayer: AVPlayerLayer!
-    var  url : URL!
+    var  url: URL?
+    private var timeObserver: Any?
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -36,7 +37,11 @@ class AVViewController: UIViewController   {
     
     override func viewWillDisappear(_ animated: Bool) {
         self.avPlayer.pause() //Pause  the playback
-        self.overlayVC.removeFromParent() //Remove overlay
+        self.overlayVC?.removeFromParent()
+        if let timeObserver {
+            avPlayer.removeTimeObserver(timeObserver)
+            self.timeObserver = nil
+        }
     }
     
     override func didReceiveMemoryWarning() {
@@ -46,21 +51,28 @@ class AVViewController: UIViewController   {
     
     // MARK: AvPlayer initialization
     func setupAVplayer()  {
-        
+        guard let url else {
+            return
+        }
         avPlayerLayer = AVPlayerLayer(player: avPlayer)
         view.layer.insertSublayer(avPlayerLayer, at: 0)
-        let playerItem = AVPlayerItem(url:self.url)
+        let playerItem = AVPlayerItem(url: url)
         avPlayer.replaceCurrentItem(with: playerItem)
         /* Observer for playing video */
-        avPlayer.addPeriodicTimeObserver(forInterval: CMTimeMake(value: 1, timescale: 60), queue: DispatchQueue.main) {
-            [unowned self] time in
-            self.updateProgressBar()
+        timeObserver = avPlayer.addPeriodicTimeObserver(
+            forInterval: CMTime(value: 1, timescale: 60),
+            queue: .main
+        ) { [weak self] time in
+            self?.updateProgressBar()
         }
     }
     
     // MARK: OverlayVC initialization
     func addOverlayView() {
-        overlayVC = self.storyboard?.instantiateViewController(withIdentifier: "AVPlayerOverlayVC") as! PlayerOverlayVC
+        guard let overlayVC = self.storyboard?.instantiateViewController(withIdentifier: "AVPlayerOverlayVC") as? PlayerOverlayVC else {
+            return
+        }
+        self.overlayVC = overlayVC
         self.addChild(overlayVC)
         self.view.addSubview(overlayVC.view)
         overlayVC.deleget = self
@@ -77,7 +89,7 @@ class AVViewController: UIViewController   {
         if  (myIntValue != 0) {
             let totalDuration = Float(duration)
             let  currentDuration = Float(CMTimeGetSeconds(avPlayer.currentTime()))
-            overlayVC.didTapedSwitch(totalDuration, currentDuration: currentDuration)
+            overlayVC?.didTapedSwitch(totalDuration, currentDuration: currentDuration)
         }
     }
 }
